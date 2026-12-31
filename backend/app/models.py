@@ -16,7 +16,8 @@ class Project(Base):
     slug: Mapped[str] = mapped_column(String(80), unique=True, index=True, nullable=False)
     region: Mapped[str] = mapped_column(String(40), default="us-east", nullable=False)
     database_engine: Mapped[str] = mapped_column(String(30), default="postgresql", nullable=False)
-    status: Mapped[str] = mapped_column(String(20), default="provisioning", nullable=False)
+    database_name: Mapped[str | None] = mapped_column(String(63), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="awaiting_infrastructure", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
