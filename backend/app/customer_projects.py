@@ -22,7 +22,7 @@ def create_customer_project(
     project = Project(
         owner_id=user.id,
         name=payload.name.strip(),
-        slug=f"{payload.slug}-{user.id[:8]}",
+        slug=f"{payload.slug[:70].rstrip(chr(45))}-{user.id[:8]}",
         region=payload.region,
     )
     db.add(project)
