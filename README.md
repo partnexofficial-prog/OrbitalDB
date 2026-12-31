@@ -43,6 +43,10 @@ Open `/docs` for interactive API documentation and `/health` for the health chec
 - `POST /api/v1/auth/reset-password` — reset password using a time-limited token
 - `POST /api/v1/auth/google` — sign in with a Google ID token
 - `GET /api/v1/auth/me` — retrieve the signed-in account
+- `POST /api/v1/account/projects` — create a project owned by the signed-in account
+- `GET /api/v1/account/projects` — list only the signed-in account's projects
+- `GET /api/v1/account/projects/{project_id}` — read an owned project
+- `DELETE /api/v1/account/projects/{project_id}` — delete an owned project
 
 Required server-side secrets/settings:
 - `ORBITALDB_AUTH_SECRET` — long random signing secret
@@ -52,11 +56,11 @@ Required server-side secrets/settings:
 
 Never place secrets in frontend code or commit them to Git. Google sign-in verifies the ID token server-side; the web/mobile client must obtain the token using the configured Google OAuth client.
 
-Customer accounts require the SQL migration `backend/migrations/0003_users.sql` on an existing metadata database before deploying this revision. Migrations are manual and must be applied in order; they are not run automatically by the API.
+For an existing metadata database, apply migrations `0003_users.sql` and `0004_project_ownership.sql` in order before deploying these customer features. Migrations are manual and are not run automatically by the API.
 
 ## Project provisioning
 
-Project management currently uses the temporary `X-Platform-Admin-Key` header. It is not customer authentication and must never be exposed in browser code.
+The legacy `/api/v1/projects` registry endpoints remain protected by the temporary `X-Platform-Admin-Key` header. Customer-facing project routes use bearer authentication under `/api/v1/account/projects` and only return or modify projects owned by the signed-in user. The admin key must never be exposed in browser code.
 
 Set `PROVISIONING_DATABASE_URL` to a private PostgreSQL administration DSN to enable separate customer database creation. Without it, project records remain in `awaiting_infrastructure`. Database identifiers are generated from UUIDs and safely quoted.
 
@@ -64,4 +68,4 @@ Set `PROVISIONING_DATABASE_URL` to a private PostgreSQL administration DSN to en
 
 Implemented in code: FastAPI service, project registry, opt-in PostgreSQL provisioner, email/password account registration and login, email verification and password recovery, Google ID-token verification, and bearer-token account lookup.
 
-Still required before production: configured and tested SMTP, auth signing secret, Google OAuth client configuration, rate limiting and abuse controls, refresh-token/session revocation, MFA, customer-owned project authorization, database credentials/connection pooling, backups, storage, mailboxes, billing, dashboard and live infrastructure. Passing CI validates the code checks; it does not mean these external services are configured or live.
+Still required before production: configured and tested SMTP, auth signing secret, Google OAuth client configuration, rate limiting and abuse controls, refresh-token/session revocation, MFA, customer dashboard, database credentials/connection pooling, backups, storage, mailboxes, billing, dashboard and live infrastructure. Passing CI validates the code checks; it does not mean these external services are configured or live.
