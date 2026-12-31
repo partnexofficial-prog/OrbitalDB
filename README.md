@@ -18,7 +18,7 @@ OrbitalDB is being built as a cloud developer platform where teams can provision
 - PostgreSQL for production metadata and customer databases
 - SQLite local-development fallback
 - Redis background jobs (planned)
-- Next.js developer dashboard (planned)
+- Static developer console in `dashboard/` (initial customer auth and project workspace)
 - Cloudflare DNS, edge delivery and security (planned)
 
 ## Backend quick start
@@ -68,4 +68,13 @@ Set `PROVISIONING_DATABASE_URL` to a private PostgreSQL administration DSN to en
 
 Implemented in code: FastAPI service, project registry, opt-in PostgreSQL provisioner, email/password account registration and login, email verification and password recovery, Google ID-token verification, and bearer-token account lookup.
 
-Still required before production: configured and tested SMTP, auth signing secret, Google OAuth client configuration, rate limiting and abuse controls, refresh-token/session revocation, MFA, customer dashboard, database credentials/connection pooling, backups, storage, mailboxes, billing, dashboard and live infrastructure. Passing CI validates the code checks; it does not mean these external services are configured or live.
+Still required before production: configured and tested SMTP, auth signing secret, Google OAuth client configuration, rate limiting and abuse controls, refresh-token/session revocation, MFA, database credentials/connection pooling, backups, storage, mailboxes, billing and live infrastructure. Passing CI validates the code checks; it does not mean these external services are configured or live.
+
+
+## Developer console
+
+The first browser console is in `dashboard/`. It supports email/password account creation and sign-in, and lists and creates projects using the customer-scoped API. It is a static site and can be deployed separately (for example, Cloudflare Pages with `dashboard` as the build output directory and no build command).
+
+Configure the API service with `ORBITALDB_CORS_ORIGINS` set to the exact dashboard origin (for example, `https://console.example.com`). In the console, enter the deployed API base URL. Do not put server secrets or the platform admin key in the dashboard.
+
+Before using customer project routes on an existing database, apply migrations `0003_users.sql` and `0004_project_ownership.sql` in numerical order. Project records without an owner remain visible only through the platform-admin routes.
