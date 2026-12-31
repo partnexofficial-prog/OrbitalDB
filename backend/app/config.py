@@ -17,3 +17,6 @@ SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 SMTP_FROM = os.getenv("SMTP_FROM", "")
 SMTP_USE_SSL = os.getenv("SMTP_USE_SSL", "false").lower() == "true"
 PUBLIC_API_URL = os.getenv("PUBLIC_API_URL", "")
+
+# Comma-separated browser origins allowed to call the API.
+CORS_ORIGINS = [origin.strip() for origin in os.getenv("ORBITALDB_CORS_ORIGINS", "").split(",") if origin.strip()]
