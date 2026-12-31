@@ -1,4 +1,4 @@
-"""Protected project registry endpoints.
+"""Protected project registry and database provisioning endpoints.
 
 These endpoints use a platform admin key until customer identity and scoped
 project membership are implemented. Never expose the admin key in browser code.
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.config import PLATFORM_ADMIN_KEY
 from app.database import Base, engine, get_db
 from app.models import Project
+from app.provisioning import provision_database
 from app.schemas import ProjectCreate, ProjectRead
 
 router = APIRouter(prefix="/projects", tags=["Projects"])
@@ -41,6 +42,24 @@ def create_project(
         db.rollback()
         raise HTTPException(status_code=409, detail="A project with this slug already exists.") from exc
     db.refresh(project)
+
+    # Provisioning is deliberately disabled until a private PostgreSQL admin URL is configured.
+    try:
+        database_name = provision_database(project.id)
+        if database_name:
+            project.database_name = database_name
+            project.status = "ready"
+        else:
+            project.status = "awaiting_infrastructure"
+        db.commit()
+        db.refresh(project)
+    except Exception:
+        db.rollback()
+        project = db.get(Project, project.id)
+        if project is not None:
+            project.status = "provisioning_failed"
+            db.commit()
+            db.refresh(project)
     return project
 
 
