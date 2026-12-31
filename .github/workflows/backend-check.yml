@@ -27,9 +27,14 @@ jobs:
         run: |
           python - <<'PY'
           from app.main import app
-          paths = {route.path for route in app.routes}
+
+          paths = {route.path.rstrip("/") or "/" for route in app.routes}
           required = {"/health", "/api/v1/status", "/api/v1/projects"}
           missing = required - paths
-          assert not missing, f"Missing routes: {missing}"
+          if missing:
+              raise SystemExit(
+                  f"Missing routes: {sorted(missing)}. "
+                  f"Registered routes: {sorted(paths)}"
+              )
           print("OrbitalDB API route check passed")
           PY
