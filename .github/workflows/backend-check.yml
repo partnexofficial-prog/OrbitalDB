@@ -28,7 +28,9 @@ jobs:
           python - <<'PY'
           from app.main import app
 
-          paths = {route.path.rstrip("/") or "/" for route in app.routes}
+          # Use OpenAPI's route registry instead of app.routes: newer
+          # FastAPI releases may include lazy router wrappers without .path.
+          paths = set(app.openapi().get("paths", {}))
           required = {"/health", "/api/v1/status", "/api/v1/projects"}
           missing = required - paths
           if missing:
