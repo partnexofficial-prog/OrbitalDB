@@ -3,7 +3,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth import router as auth_router
-from app.projects import router as projects_router\nfrom app.customer_projects import router as customer_projects_router\nfrom app.config import CORS_ORIGINS
+from app.config import CORS_ORIGINS
+from app.customer_projects import router as customer_projects_router
+from app.projects import router as projects_router
 
 app = FastAPI(
     title="OrbitalDB API",
@@ -20,7 +22,8 @@ app.add_middleware(
 )
 
 app.include_router(auth_router, prefix="/api/v1")
-app.include_router(projects_router, prefix="/api/v1")\napp.include_router(customer_projects_router, prefix="/api/v1")
+app.include_router(projects_router, prefix="/api/v1")
+app.include_router(customer_projects_router, prefix="/api/v1")
 
 
 @app.get("/", tags=["Platform"])
