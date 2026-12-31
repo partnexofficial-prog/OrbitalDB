@@ -101,6 +101,9 @@ def current_user(
 
 @router.post("/register", response_model=UserRead, status_code=201)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> UserRead:
+    _require_auth_config()
+    if not PUBLIC_API_URL or not all((SMTP_HOST, SMTP_FROM, SMTP_USERNAME, SMTP_PASSWORD)):
+        raise HTTPException(status_code=503, detail="Account email verification is not configured by the operator.")
     email = str(payload.email).lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
