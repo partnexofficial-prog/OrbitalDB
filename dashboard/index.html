@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <title>OrbitalDB — Developer Console</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">O</span> ORBITAL<span>DB</span></a>
+    <span class="top-note">CLOUD DEVELOPER PLATFORM</span>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">YOUR BACKEND. YOUR CONTROL.</div>
+      <h1>Build beyond<br><span>the database.</span></h1>
+      <p>Manage your projects and prepare your data infrastructure from one developer console.</p>
+    </section>
+    <section class="panel" id="auth-panel">
+      <div class="tabs">
+        <button class="tab active" data-mode="login" type="button">Sign in</button>
+        <button class="tab" data-mode="register" type="button">Create account</button>
+      </div>
+      <form id="auth-form">
+        <label id="name-wrap" class="hidden">Full name<input id="full-name" autocomplete="name" maxlength="120"></label>
+        <label>Email address<input id="email" type="email" autocomplete="email" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <button class="primary" id="auth-submit" type="submit">Sign in to OrbitalDB</button>
+      </form>
+      <p class="hint" id="auth-hint">Use your OrbitalDB account to continue.</p>
+      <div class="api-setting">
+        <label>API base URL<input id="api-url" type="url" placeholder="https://your-api.example.com"></label>
+        <small>Enter the URL where your OrbitalDB Python API is deployed.</small>
+      </div>
+      <p class="message" id="auth-message" role="status"></p>
+    </section>
+    <section class="console hidden" id="console">
+      <div class="welcome">
+        <div><div class="eyebrow">WORKSPACE</div><h2 id="welcome-title">Your projects</h2><p id="welcome-email"></p></div>
+        <button class="outline" id="signout" type="button">Sign out</button>
+      </div>
+      <form class="create-card" id="project-form">
+        <div><h3>Create a project</h3><p>Start with a managed PostgreSQL project.</p></div>
+        <label>Project name<input id="project-name" maxlength="80" minlength="2" required placeholder="My first project"></label>
+        <label>Project slug<input id="project-slug" maxlength="80" minlength="3" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required placeholder="my-first-project"></label>
+        <label>Region<select id="project-region"><option value="us-east">US East</option><option value="us-west">US West</option><option value="eu-west">Europe West</option><option value="ap-south">Asia Pacific South</option></select></label>
+        <button class="primary" type="submit">Create project</button>
+      </form>
+      <div class="section-heading"><h3>Your projects</h3><button class="outline small" id="refresh" type="button">Refresh</button></div>
+      <div id="projects" class="projects"><p class="empty">Sign in to load your projects.</p></div>
+      <p class="message" id="project-message" role="status"></p>
+    </section>
+    <footer>OrbitalDB · Secure cloud infrastructure for builders</footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
