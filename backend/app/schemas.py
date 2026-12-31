@@ -1,5 +1,4 @@
 """Request and response schemas."""
-import re
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -24,5 +23,6 @@ class ProjectRead(BaseModel):
     slug: str
     region: str
     database_engine: str
+    database_name: str | None
     status: str
     created_at: datetime
